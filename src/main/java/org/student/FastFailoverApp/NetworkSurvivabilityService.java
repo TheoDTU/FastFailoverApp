@@ -15,8 +15,8 @@
  */
 package org.student.FastFailoverApp;
 
-public interface SomeInterface {
+public interface NetworkSurvivabilityService {
 
-    void someMethod();
+    void checkPaths();
 
 }
