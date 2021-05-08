@@ -41,14 +41,15 @@ public class PathPlacer implements Task{
     }
 
     private void dowork() {
-        FlowRuleOperations.Builder op = FlowRuleOperations.builder();
+
         for(Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()){
             for(FlowRule flow: entry.getValue()){
-                op.add(flow);
+                this.networkSurvivabilityTask.flowruleService.applyFlowRules(flow);
+                this.networkSurvivabilityTask.log.info("applied flowrule to device");
             }
 
         }
-        this.networkSurvivabilityTask.flowruleService.apply(op.build());
+
     }
 
 
