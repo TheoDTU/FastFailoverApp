@@ -69,7 +69,7 @@ public class PathPlanner implements Task {
                 List<Path> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
                 for (Path path : pathSet) {
                     List<Link> links = path.links();
-                    int priority = pathSet.size() - pathSet.indexOf(path) * 1000;
+                    int priority = (pathSet.size() - pathSet.indexOf(path))*1000;
                     for (Link link : links) {
                         PortNumber output = link.src().port();
                         DeviceId deviceIdForTreatment = link.src().deviceId();
@@ -88,6 +88,7 @@ public class PathPlanner implements Task {
                                     .withHardTimeout(this.networkSurvivabilityTask.BackupPathLifetime)
                                     .forDevice(id)
                                     .build();
+
                             if (!this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.containsKey(id)) {
                                 this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.put(id, new ArrayList<>());
                             }
@@ -100,15 +101,7 @@ public class PathPlanner implements Task {
 
             }
         }
-        for(Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()) {
-            FlowRule x = DefaultFlowRule.builder().build();
-            for(FlowRule rule: entry.getValue()){
-                if(x.exactMatch(rule)){
-                    entry.getValue().remove(rule);
-                }
-                x = rule;
-            }
-        }
+
 
 
     }
