@@ -13,7 +13,7 @@ public final class Options {
 
     //number of observations the average is calculated over
     public static final String BACKUP_PATH_LIFETIME = "BackupPathLifetime";
-    public static final int DEFAULT_BACKUP_PATH_LIFETIME = 90*1000;
+    public static final int DEFAULT_BACKUP_PATH_LIFETIME = 30*1000;
 
 
 
