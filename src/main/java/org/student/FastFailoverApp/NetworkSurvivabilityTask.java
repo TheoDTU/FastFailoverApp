@@ -181,11 +181,16 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
 
     private void registerProperties() {
+        /*
         cfgService.registerProperties(getClass());
+         */
+
     }
 
     private void unRegisterProperties() {
+        /*
         cfgService.unregisterProperties(getClass(), false);
+         */
     }
 
 
