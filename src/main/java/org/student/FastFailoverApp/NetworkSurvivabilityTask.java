@@ -21,7 +21,6 @@ import org.onosproject.core.ApplicationId;
 import org.onosproject.core.CoreService;
 import org.onosproject.net.DeviceId;
 import org.onosproject.net.HostId;
-import org.onosproject.net.Link;
 import org.onosproject.net.device.DeviceService;
 import org.onosproject.net.flow.FlowRule;
 import org.onosproject.net.flow.FlowRuleService;
@@ -31,12 +30,7 @@ import org.onosproject.net.packet.PacketService;
 import org.onosproject.net.topology.PathService;
 import org.onosproject.net.topology.TopologyService;
 import org.osgi.service.component.ComponentContext;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,21 +47,21 @@ import static org.student.FastFailoverApp.Options.*;
  * Skeletal ONOS application component.
  */
 @Component(immediate = true,
-           service = {NetworkSurvivabilityService.class},
-           property = {
-                   REDUNDANT_PATH_COUNT+ "=" + DEFAULT_REDUNDANT_PATH_COUNT,
-                   PATH_CHECK_INTERVAL + "=" + DEFAULT_PATH_CHECK_INTERVAL,
-                   BACKUP_PATH_LIFETIME + "=" + DEFAULT_BACKUP_PATH_LIFETIME
-           })
+        service = {NetworkSurvivabilityService.class},
+        property = {
+                REDUNDANT_PATH_COUNT + "=" + DEFAULT_REDUNDANT_PATH_COUNT,
+                PATH_CHECK_INTERVAL + "=" + DEFAULT_PATH_CHECK_INTERVAL,
+                BACKUP_PATH_LIFETIME + "=" + DEFAULT_BACKUP_PATH_LIFETIME
+        })
 
 public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
 
     protected ApplicationId applicationId;
     private PathPlanner pathPlanner;
-    private PathController pathController;
+
     private PathPlacer pathPlacer;
-    private TopUpdateReceiver topUpdateReceiver;
+
     private ExecutorService threadWorker;
     protected int RedundantPathCount = DEFAULT_REDUNDANT_PATH_COUNT;
     protected int PathCheckInterval = DEFAULT_PATH_CHECK_INTERVAL;
@@ -87,7 +81,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     protected LinkService linkService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected PacketService packetService;
-    @Reference(cardinality  = ReferenceCardinality.MANDATORY)
+    @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected HostService hostService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected FlowRuleService flowruleService;
@@ -95,7 +89,6 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     protected PathService pathService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected TopologyService topologyService;
-
 
 
     @Activate
@@ -107,7 +100,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
         log.info("starting {}", applicationId);
         workerInit();
         log.info("successfully started, {}", applicationId);
-        
+
     }
 
     @Deactivate
@@ -156,9 +149,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     }
 
 
-
     private void workerShutdown() {
-        pathController.shutdown();
         pathPlacer.shutdown();
         threadWorker.shutdown();
         threadPoolTermination();
@@ -177,8 +168,6 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     }
 
 
-
-
     private void threadPoolTermination() {
         try {
             log.info("awaiting threadpool termination");
@@ -189,7 +178,6 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
             log.info("threadpool termination timeout");
         }
     }
-
 
 
     private void registerProperties() {
