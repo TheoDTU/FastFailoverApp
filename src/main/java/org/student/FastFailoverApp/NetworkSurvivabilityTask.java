@@ -19,7 +19,11 @@ import org.onlab.util.Tools;
 import org.onosproject.cfg.ComponentConfigService;
 import org.onosproject.core.ApplicationId;
 import org.onosproject.core.CoreService;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.HostId;
+import org.onosproject.net.Link;
 import org.onosproject.net.device.DeviceService;
+import org.onosproject.net.flow.FlowRule;
 import org.onosproject.net.flow.FlowRuleService;
 import org.onosproject.net.host.HostService;
 import org.onosproject.net.link.LinkService;
@@ -37,6 +41,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Dictionary;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -57,19 +63,19 @@ import static org.student.FastFailoverApp.Options.*;
 public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
 
-    private ApplicationId applicationId;
+    protected ApplicationId applicationId;
     private PathPlanner pathPlanner;
     private PathController pathController;
     private PathPlacer pathPlacer;
     private TopUpdateReceiver topUpdateReceiver;
     private ExecutorService threadWorker;
-    private int RedundantPathCount = DEFAULT_REDUNDANT_PATH_COUNT;
-    private int PathCheckInterval = DEFAULT_PATH_CHECK_INTERVAL;
-    private int BackupPathLifetime = DEFAULT_BACKUP_PATH_LIFETIME;
+    protected int RedundantPathCount = DEFAULT_REDUNDANT_PATH_COUNT;
+    protected int PathCheckInterval = DEFAULT_PATH_CHECK_INTERVAL;
+    protected int BackupPathLifetime = DEFAULT_BACKUP_PATH_LIFETIME;
+    protected ConcurrentHashMap<HostId, RedudantPathSet> srcToDSTbyHostID = new ConcurrentHashMap<>();
+    protected ConcurrentHashMap<DeviceId, List<FlowRule>> flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
 
-
-
-    private final Logger log = LoggerFactory.getLogger(getClass());
+    protected final Logger log = LoggerFactory.getLogger(getClass());
 
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected ComponentConfigService cfgService;
@@ -137,19 +143,16 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
     private void threadInit() {
         threadWorker = Executors.newCachedThreadPool();
-        threadWorker.submit(topUpdateReceiver);
+
         threadWorker.submit(pathPlanner);
-        threadWorker.submit(pathController);
         threadWorker.submit(pathPlacer);
     }
 
     private void TaskStarter() {
-        topUpdateReceiver = new TopUpdateReceiver(this);
         pathPlanner = new PathPlanner(this);
-        pathController = new PathController(this);
         pathPlacer = new PathPlacer(this);
 
-        pushPacketRequest();
+
     }
 
 
@@ -163,7 +166,6 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
     private void taskStopper() {
         workerShutdown();
-        PushPacketCancel();
     }
 
     private void coreInit(ComponentContext context) {
@@ -174,18 +176,8 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
         applicationId = getApplicationId();
     }
 
-    private void pushPacketRequest() {
-        /**
-         * packetService.requestPackets(trafficSelector, PacketPriority.HIGH, applicationId);
-         */
-            }
 
-    private void PushPacketCancel() {
 
-        /**
-         * packetService.cancelPackets(trafficSelector, PacketPriority.HIGH, applicationId);
-         */
-    }
 
     private void threadPoolTermination() {
         try {
