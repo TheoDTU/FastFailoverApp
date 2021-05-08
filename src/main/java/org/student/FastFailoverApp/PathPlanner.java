@@ -30,6 +30,7 @@ public class PathPlanner implements Task {
     public void run() {
         while (run) {
             dowork();
+            this.networkSurvivabilityTask.log.info("flows to place in network computed");
             try {
                 sleep();
             } catch (InterruptedException e) {

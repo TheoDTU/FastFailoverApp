@@ -29,6 +29,7 @@ public class PathPlacer implements Task{
     public void run() {
         while(run){
             dowork();
+            this.networkSurvivabilityTask.log.info("flows placed in network");
             try{
                 sleep();
             } catch (InterruptedException e){
