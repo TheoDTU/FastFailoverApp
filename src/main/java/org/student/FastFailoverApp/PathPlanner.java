@@ -70,9 +70,12 @@ public class PathPlanner implements Task {
             this.networkSurvivabilityTask.log.info("calculating selector to link host");
             List<TrafficSelector> selectors = new ArrayList<>();
             for (IpAddress iP : ipAddresses) {
-                TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(iP.toIpPrefix()).build();
+                TrafficSelector selector = DefaultTrafficSelector.builder().matchIPDst(iP.toIpPrefix()).build();
                 selectors.add(selector);
             }
+            TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).build();
+            selectors.add(selector);
+
             this.networkSurvivabilityTask.log.info("calculated selector to link host");
 
             this.networkSurvivabilityTask.log.info("calculating policy to link host");
@@ -185,9 +188,12 @@ public class PathPlanner implements Task {
         List<TrafficSelector> tempselectors = new ArrayList<>();
 
         for (IpAddress dstIP : dstIPs) {
-            TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(dstMac).matchIPDst(dstIP.toIpPrefix()).build();
+            TrafficSelector selector = DefaultTrafficSelector.builder().matchIPDst(dstIP.toIpPrefix()).build();
             tempselectors.add(selector);
         }
+        TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(dstMac).build();
+        tempselectors.add(selector);
+
         return tempselectors;
     }
 
