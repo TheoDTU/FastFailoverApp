@@ -30,7 +30,7 @@ public class PathPlanner implements Task {
     public void run() {
         while (run) {
             dowork();
-            this.networkSurvivabilityTask.log.info("flows to place in network computed");
+
             try {
                 sleep();
             } catch (InterruptedException e) {
@@ -43,8 +43,8 @@ public class PathPlanner implements Task {
 
     private void dowork() {
 
-            this.networkSurvivabilityTask.srcToDSTbyHostID.clear();
-            this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.clear();
+            this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
+            this.networkSurvivabilityTask.flowRuleToInstallByDeviceId= new ConcurrentHashMap<>();
             buildRedundantPathSets();
             buildFlowRuleByDevice();
 
@@ -53,6 +53,7 @@ public class PathPlanner implements Task {
 
 
     private void buildFlowRuleByDevice() {
+        this.networkSurvivabilityTask.log.info("computing flows to place in network");
         for (Map.Entry<HostId, RedudantPathSet> entry : networkSurvivabilityTask.srcToDSTbyHostID.entrySet()) {
             ConcurrentHashMap<DeviceId, List<Path>> paths = entry.getValue().DSTRedundantPathSets;
             List<HostId> destinations = entry.getValue().getDestinationHosts();
@@ -101,6 +102,7 @@ public class PathPlanner implements Task {
 
             }
         }
+        this.networkSurvivabilityTask.log.info("flows to place in network computed");
         for(Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()){
             FlowRuleOperations.Builder op = FlowRuleOperations.builder();
             for(FlowRule flow: entry.getValue()){
