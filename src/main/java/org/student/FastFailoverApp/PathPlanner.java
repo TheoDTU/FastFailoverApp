@@ -44,16 +44,17 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
-        this.networkSurvivabilityTask.log.info("going to link the hosts now");
-        /*
-        this.linkhost();
-         */
-        this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
+
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
         this.buildFlowRuleByDevice();
         this.networkSurvivabilityTask.log.info("Flowrules done");
+        this.networkSurvivabilityTask.log.info("going to link the hosts now");
+
+        this.linkhost();
+
+        this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
         this.networkSurvivabilityTask.log.info("work done, sleeping");
     }
 
