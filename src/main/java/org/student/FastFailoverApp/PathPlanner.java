@@ -98,7 +98,7 @@ public class PathPlanner implements Task {
                                     .withSelector(selector)
                                     .withTreatment(policyPerDevice.get(id))
                                     .fromApp(this.networkSurvivabilityTask.applicationId)
-                                    .withHardTimeout(this.networkSurvivabilityTask.BackupPathLifetime)
+                                    .withHardTimeout((this.networkSurvivabilityTask.BackupPathLifetime)/1000)
                                     .forDevice(id)
                                     .build();
                             this.networkSurvivabilityTask.log.info("flowrule calculated");
