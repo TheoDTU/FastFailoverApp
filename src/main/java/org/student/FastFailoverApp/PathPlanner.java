@@ -68,30 +68,36 @@ public class PathPlanner implements Task {
             IpAddress ip = null;
             MacAddress macAddress = host.mac();
             Set<IpAddress> ipAddresses = host.ipAddresses();
-
-            for (IpAddress iP : ipAddresses) {
-                ip = iP;
-            }
             this.networkSurvivabilityTask.log.info("calculating selector to link host");
-            TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+            List<TrafficSelector> selectors = new ArrayList<>();
+            for (IpAddress iP : ipAddresses) {
+                TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+                selectors.add(selector);
+            }
             this.networkSurvivabilityTask.log.info("calculated selector to link host");
 
             this.networkSurvivabilityTask.log.info("calculating policy to link host");
             TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
             this.networkSurvivabilityTask.log.info("calculated policy to link host");
+            if (!selectors.isEmpty()) {
+                for (TrafficSelector selector : selectors) {
 
-            this.networkSurvivabilityTask.log.info("calculating flowrules to link host");
-            FlowRule hostLink = DefaultFlowRule.builder()
-                    .withSelector(selector)
-                    .withTreatment(policy)
-                    .withPriority(5000)
-                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime)/1000)
-                    .forDevice(switchId)
-                    .fromApp(this.networkSurvivabilityTask.applicationId)
-                    .build();
-            this.networkSurvivabilityTask.log.info("built flowrule to link host");
-            this.networkSurvivabilityTask.log.info("adding flowrule to batch operation");
-            op.add(hostLink);
+                    this.networkSurvivabilityTask.log.info("calculating flowrules to link host");
+                    FlowRule hostLink = DefaultFlowRule.builder()
+                            .withSelector(selector)
+                            .withTreatment(policy)
+                            .withPriority(5000)
+                            .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                            .forDevice(switchId)
+                            .fromApp(this.networkSurvivabilityTask.applicationId)
+                            .build();
+                    this.networkSurvivabilityTask.log.info("built flowrule to link host");
+                    this.networkSurvivabilityTask.log.info("adding flowrule to batch operation");
+                    op.add(hostLink);
+                }
+            }
+
+
             this.networkSurvivabilityTask.log.info("Flowrule Added to batch operation");
 
         }
