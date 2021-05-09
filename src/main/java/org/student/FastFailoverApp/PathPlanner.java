@@ -45,7 +45,7 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId= new ConcurrentHashMap<>();
         this.buildRedundantPathSets();
         this.buildFlowRuleByDevice();
-
+        this.networkSurvivabilityTask.log.info("work done, going to sleep");
 
     }
 
