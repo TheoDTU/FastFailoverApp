@@ -10,6 +10,7 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PathPlanner implements Task {
@@ -42,7 +43,7 @@ public class PathPlanner implements Task {
     private void dowork() {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
-        this.networkSurvivabilityTask.flowRuleToInstallByDeviceId= new ConcurrentHashMap<>();
+        this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
@@ -54,6 +55,38 @@ public class PathPlanner implements Task {
     }
 
     private void linkhost() {
+        Iterable<Host> hosts = this.networkSurvivabilityTask.hostService.getHosts();
+
+        for (Host host : hosts) {
+            DeviceId switchId = host.location().deviceId();
+            PortNumber port = host.location().port();
+            IpAddress ip = null;
+            MacAddress macAddress = host.mac();
+            Set<IpAddress> ipAddresses = host.ipAddresses();
+            for (IpAddress iP : ipAddresses) {
+                ip = iP;
+            }
+
+            TrafficSelector selector;
+            if(ip != null){
+                selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+            } else {
+                selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).build();
+            }
+
+            TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
+
+            FlowRule hostLink = DefaultFlowRule.builder()
+                    .withPriority(5000)
+                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                    .withSelector(selector)
+                    .withTreatment(policy)
+                    .forDevice(switchId)
+                    .build();
+            this.networkSurvivabilityTask.flowruleService.applyFlowRules(hostLink);
+
+        }
+
     }
 
 
@@ -79,7 +112,7 @@ public class PathPlanner implements Task {
                 for (Path path : pathSet) {
                     this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
                     List<Link> links = path.links();
-                    int priority = (pathSet.size() - pathSet.indexOf(path))*1000;
+                    int priority = (pathSet.size() - pathSet.indexOf(path)) * 1000;
                     for (Link link : links) {
                         PortNumber output = link.src().port();
                         DeviceId deviceIdForTreatment = link.src().deviceId();
@@ -98,7 +131,7 @@ public class PathPlanner implements Task {
                                     .withSelector(selector)
                                     .withTreatment(policyPerDevice.get(id))
                                     .fromApp(this.networkSurvivabilityTask.applicationId)
-                                    .withHardTimeout((this.networkSurvivabilityTask.BackupPathLifetime)/1000)
+                                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
                                     .forDevice(id)
                                     .build();
                             this.networkSurvivabilityTask.log.info("flowrule calculated");
@@ -118,9 +151,9 @@ public class PathPlanner implements Task {
             }
         }
         this.networkSurvivabilityTask.log.info("flows to place in network computed");
-        for(Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()){
+        for (Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()) {
             FlowRuleOperations.Builder op = FlowRuleOperations.builder();
-            for(FlowRule flow: entry.getValue()){
+            for (FlowRule flow : entry.getValue()) {
                 op.add(flow);
             }
             this.networkSurvivabilityTask.flowruleService.apply(op.build());
