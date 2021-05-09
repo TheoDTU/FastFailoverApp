@@ -40,6 +40,7 @@ public class PathPlanner implements Task {
     }
 
     private void dowork() {
+        this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId= new ConcurrentHashMap<>();
         this.buildRedundantPathSets();
