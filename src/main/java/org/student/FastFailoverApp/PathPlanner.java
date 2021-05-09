@@ -49,30 +49,29 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
         this.buildFlowRuleByDevice();
         this.networkSurvivabilityTask.log.info("Flowrules done");
-        this.networkSurvivabilityTask.log.info("work done, going to sleep");
+        this.networkSurvivabilityTask.log.info("work done, going to link the hosts now");
         linkhost();
-
+        this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
     }
 
     private void linkhost() {
         Iterable<Host> hosts = this.networkSurvivabilityTask.hostService.getHosts();
 
         for (Host host : hosts) {
+
             DeviceId switchId = host.location().deviceId();
             PortNumber port = host.location().port();
             IpAddress ip = null;
             MacAddress macAddress = host.mac();
             Set<IpAddress> ipAddresses = host.ipAddresses();
+
             for (IpAddress iP : ipAddresses) {
                 ip = iP;
             }
 
-            TrafficSelector selector;
-            if(ip != null){
-                selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
-            } else {
-                selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).build();
-            }
+            TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+
+
 
             TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
 
