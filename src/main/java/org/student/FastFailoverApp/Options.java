@@ -8,12 +8,12 @@ public final class Options {
     //Interval with which the service checks the number of redudant paths and verifies their validity (ms)
 
     public static final String PATH_CHECK_INTERVAL = "PathCheckInterval";
-    public static final int DEFAULT_PATH_CHECK_INTERVAL = 30*1000;
+    public static final int DEFAULT_PATH_CHECK_INTERVAL = 5*1000;
 
 
     //number of observations the average is calculated over
     public static final String BACKUP_PATH_LIFETIME = "BackupPathLifetime";
-    public static final int DEFAULT_BACKUP_PATH_LIFETIME = 30*1000;
+    public static final int DEFAULT_BACKUP_PATH_LIFETIME = 10*1000;
 
 
 
