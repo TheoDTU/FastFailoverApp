@@ -58,7 +58,7 @@ public class PathPlanner implements Task {
         Iterable<Host> hosts = this.networkSurvivabilityTask.hostService.getHosts();
 
         for (Host host : hosts) {
-
+            this.networkSurvivabilityTask.log.info("calculating flowrule to link host");
             DeviceId switchId = host.location().deviceId();
             PortNumber port = host.location().port();
             IpAddress ip = null;
@@ -68,12 +68,13 @@ public class PathPlanner implements Task {
             for (IpAddress iP : ipAddresses) {
                 ip = iP;
             }
-
+            this.networkSurvivabilityTask.log.info("calculating selector to link host");
             TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+            this.networkSurvivabilityTask.log.info("calculated selector to link host");
 
-
-
+            this.networkSurvivabilityTask.log.info("calculating policy to link host");
             TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
+            this.networkSurvivabilityTask.log.info("calculated policy to link host");
 
             FlowRule hostLink = DefaultFlowRule.builder()
                     .withPriority(5000)
@@ -82,6 +83,7 @@ public class PathPlanner implements Task {
                     .withTreatment(policy)
                     .forDevice(switchId)
                     .build();
+
             this.networkSurvivabilityTask.flowruleService.applyFlowRules(hostLink);
 
         }
