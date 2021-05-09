@@ -54,7 +54,6 @@ public class PathPlanner implements Task {
     }
 
     private void linkhost() {
-
     }
 
 
@@ -114,6 +113,7 @@ public class PathPlanner implements Task {
                     }
 
                 }
+
                 this.networkSurvivabilityTask.log.info("flowrules for destination computed");
             }
         }
