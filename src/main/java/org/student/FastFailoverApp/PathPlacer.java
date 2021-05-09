@@ -29,7 +29,7 @@ public class PathPlacer implements Task{
     public void run() {
         while(run){
             dowork();
-            this.networkSurvivabilityTask.log.info("flows placed in network");
+
             try{
                 sleep();
             } catch (InterruptedException e){
@@ -42,13 +42,7 @@ public class PathPlacer implements Task{
 
     private void dowork() {
 
-        for(Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()){
-            FlowRuleOperations.Builder op = FlowRuleOperations.builder();
-            for(FlowRule flow: entry.getValue()){
-                op.add(flow);
-            }
-            this.networkSurvivabilityTask.flowruleService.apply(op.build());
-        }
+
 
     }
 
