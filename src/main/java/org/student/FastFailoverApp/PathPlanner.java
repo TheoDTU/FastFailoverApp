@@ -65,13 +65,12 @@ public class PathPlanner implements Task {
 
             DeviceId switchId = host.location().deviceId();
             PortNumber port = host.location().port();
-            IpAddress ip = null;
             MacAddress macAddress = host.mac();
-            Set<IpAddress> ipAddresses = host.ipAddresses();
+            List<IpAddress> ipAddresses = new ArrayList<>(host.ipAddresses());
             this.networkSurvivabilityTask.log.info("calculating selector to link host");
             List<TrafficSelector> selectors = new ArrayList<>();
             for (IpAddress iP : ipAddresses) {
-                TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(ip.toIpPrefix()).build();
+                TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).matchIPDst(iP.toIpPrefix()).build();
                 selectors.add(selector);
             }
             this.networkSurvivabilityTask.log.info("calculated selector to link host");
