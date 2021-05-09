@@ -136,14 +136,13 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
     private void threadInit() {
         threadWorker = Executors.newCachedThreadPool();
-
         threadWorker.submit(pathPlanner);
-        threadWorker.submit(pathPlacer);
+
     }
 
     private void TaskStarter() {
         pathPlanner = new PathPlanner(this);
-        pathPlacer = new PathPlacer(this);
+
 
 
     }
@@ -181,16 +180,16 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
 
     private void registerProperties() {
-        /*
+
         cfgService.registerProperties(getClass());
-         */
+
 
     }
 
     private void unRegisterProperties() {
-        /*
+
         cfgService.unregisterProperties(getClass(), false);
-         */
+
     }
 
 
