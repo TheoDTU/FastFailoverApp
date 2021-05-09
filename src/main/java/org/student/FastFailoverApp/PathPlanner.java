@@ -42,12 +42,12 @@ public class PathPlanner implements Task {
     }
 
     private void dowork() {
-        while (run) {
+
             this.networkSurvivabilityTask.srcToDSTbyHostID.clear();
             this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.clear();
             buildRedundantPathSets();
             buildFlowRuleByDevice();
-        }
+
 
     }
 
