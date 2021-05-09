@@ -55,7 +55,7 @@ public class RedudantPathSet {
 
             Object[] pathArray = paths.toArray();
 
-            for(int i = 0; i < 2; i++ ){
+            for(int i = 0; i < 3; i++ ){
 
                 pathList.add((Path) pathArray[i]);
             }
