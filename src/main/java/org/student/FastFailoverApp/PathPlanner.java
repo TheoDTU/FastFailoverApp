@@ -49,6 +49,11 @@ public class PathPlanner implements Task {
         this.buildFlowRuleByDevice();
         this.networkSurvivabilityTask.log.info("Flowrules done");
         this.networkSurvivabilityTask.log.info("work done, going to sleep");
+        linkhost();
+
+    }
+
+    private void linkhost() {
 
     }
 
