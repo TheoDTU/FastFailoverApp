@@ -55,7 +55,7 @@ public class RedudantPathSet {
 
             Object[] pathArray = paths.toArray();
 
-            for(int i = 0; i < networkSurvivabilityTask.RedundantPathCount; i++ ){
+            for(int i = 0; i < 2; i++ ){
 
                 pathList.add((Path) pathArray[i]);
             }
