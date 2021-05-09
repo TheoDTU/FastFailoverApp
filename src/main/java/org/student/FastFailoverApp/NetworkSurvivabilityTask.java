@@ -130,18 +130,21 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     }
 
     private void workerInit() {
-        TaskStarter();
-        threadInit();
+        log.info("starting task");
+        pathPlanner = new PathPlanner(this);
+        log.info("task initialised, starting thradpool");
+        threadWorker = Executors.newCachedThreadPool();
+        threadWorker.submit(pathPlanner);
+        log.info("threadpool initialised");
     }
 
     private void threadInit() {
-        threadWorker = Executors.newCachedThreadPool();
-        threadWorker.submit(pathPlanner);
+
 
     }
 
     private void TaskStarter() {
-        pathPlanner = new PathPlanner(this);
+
 
 
 

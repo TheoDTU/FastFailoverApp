@@ -30,7 +30,6 @@ public class PathPlanner implements Task {
     public void run() {
         while (run) {
             dowork();
-
             try {
                 sleep();
             } catch (InterruptedException e) {
