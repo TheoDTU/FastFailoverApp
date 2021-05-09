@@ -35,7 +35,6 @@ public class PathPlanner implements Task {
                 sleep();
             } catch (InterruptedException e) {
                 stackTraceLogger(e);
-                break;
             }
 
         }
