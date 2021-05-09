@@ -43,8 +43,11 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId= new ConcurrentHashMap<>();
+        this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
+        this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
         this.buildFlowRuleByDevice();
+        this.networkSurvivabilityTask.log.info("Flowrules done");
         this.networkSurvivabilityTask.log.info("work done, going to sleep");
 
     }
@@ -63,10 +66,14 @@ public class PathPlanner implements Task {
                 Host host = networkSurvivabilityTask.hostService.getHost(dst);
                 MacAddress dstMac = dst.mac();
                 List<IpAddress> dstIPs = new ArrayList<>(host.ipAddresses());
+                this.networkSurvivabilityTask.log.info("Setting up trafficSelector");
                 List<TrafficSelector> tempselectors = getTrafficSelectors(dstMac, dstIPs);
+                this.networkSurvivabilityTask.log.info("Trafficselector Done");
+
 
                 List<Path> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
                 for (Path path : pathSet) {
+                    this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
                     List<Link> links = path.links();
                     int priority = (pathSet.size() - pathSet.indexOf(path))*1000;
                     for (Link link : links) {
@@ -75,8 +82,11 @@ public class PathPlanner implements Task {
                         TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(output).build();
                         policyPerDevice.put(deviceIdForTreatment, policy);
                     }
+                    this.networkSurvivabilityTask.log.info("flowrules for Pathset Done");
+
 
                     for (TrafficSelector selector : tempselectors) {
+                        this.networkSurvivabilityTask.log.info("creatingFlowrule for trafficselectors");
                         for (Map.Entry<DeviceId, TrafficTreatment> devicePolicy : policyPerDevice.entrySet()) {
                             DeviceId id = devicePolicy.getKey();
                             FlowRule rule = DefaultFlowRule.builder()
@@ -87,17 +97,19 @@ public class PathPlanner implements Task {
                                     .withHardTimeout(this.networkSurvivabilityTask.BackupPathLifetime)
                                     .forDevice(id)
                                     .build();
-
+                            this.networkSurvivabilityTask.log.info("flowrule calculated");
                             if (!this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.containsKey(id)) {
+                                this.networkSurvivabilityTask.log.info("unknown deviceId, initiating new entry in hashmap for device");
                                 this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.put(id, new ArrayList<>());
                             }
                             this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.get(id).add(rule);
+                            this.networkSurvivabilityTask.log.info("inserting flowrules into hashmap for device");
 
                         }
                     }
 
                 }
-
+                this.networkSurvivabilityTask.log.info("flowrules for destination computed");
             }
         }
         this.networkSurvivabilityTask.log.info("flows to place in network computed");
@@ -107,6 +119,7 @@ public class PathPlanner implements Task {
                 op.add(flow);
             }
             this.networkSurvivabilityTask.flowruleService.apply(op.build());
+            this.networkSurvivabilityTask.log.info("placed flow in device");
 
         }
         this.networkSurvivabilityTask.log.info("flows placed in network");
