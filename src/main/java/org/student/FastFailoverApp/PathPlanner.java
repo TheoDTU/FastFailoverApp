@@ -59,7 +59,7 @@ public class PathPlanner implements Task {
         Iterable<Host> hosts = this.networkSurvivabilityTask.hostService.getHosts();
         FlowRuleOperations.Builder op = FlowRuleOperations.builder();
         for (Host host : hosts) {
-            this.networkSurvivabilityTask.log.info("calculating flowrule to link host");
+
             DeviceId switchId = host.location().deviceId();
             PortNumber port = host.location().port();
             IpAddress ip = null;
@@ -77,17 +77,22 @@ public class PathPlanner implements Task {
             TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
             this.networkSurvivabilityTask.log.info("calculated policy to link host");
 
+            this.networkSurvivabilityTask.log.info("calculating flowrules to link host");
             FlowRule hostLink = DefaultFlowRule.builder()
                     .withPriority(5000)
-                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime)/1000)
                     .withSelector(selector)
                     .withTreatment(policy)
                     .forDevice(switchId)
                     .build();
+            this.networkSurvivabilityTask.log.info("built flowrule to link host");
+            this.networkSurvivabilityTask.log.info("adding flowrule to batch operation");
             op.add(hostLink);
+            this.networkSurvivabilityTask.log.info("Flowrule Added to batch operation");
 
         }
         this.networkSurvivabilityTask.flowruleService.apply(op.build());
+        this.networkSurvivabilityTask.log.info("Flowrules to link hosts, added");
 
     }
 
