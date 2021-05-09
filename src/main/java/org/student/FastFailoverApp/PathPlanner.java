@@ -73,8 +73,8 @@ public class PathPlanner implements Task {
                 TrafficSelector selector = DefaultTrafficSelector.builder().matchIPDst(iP.toIpPrefix()).build();
                 selectors.add(selector);
             }
-            TrafficSelector selector = DefaultTrafficSelector.builder().matchEthDst(macAddress).build();
-            selectors.add(selector);
+            TrafficSelector macselector = DefaultTrafficSelector.builder().matchEthDst(macAddress).build();
+            selectors.add(macselector);
 
             this.networkSurvivabilityTask.log.info("calculated selector to link host");
 
