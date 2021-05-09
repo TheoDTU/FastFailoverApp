@@ -44,19 +44,20 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
+        this.networkSurvivabilityTask.log.info("going to link the hosts now");
+        linkhost();
+        this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
         this.buildFlowRuleByDevice();
         this.networkSurvivabilityTask.log.info("Flowrules done");
-        this.networkSurvivabilityTask.log.info("work done, going to link the hosts now");
-        linkhost();
-        this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
+        this.networkSurvivabilityTask.log.info("work done, sleeping");
     }
 
     private void linkhost() {
         Iterable<Host> hosts = this.networkSurvivabilityTask.hostService.getHosts();
-
+        FlowRuleOperations.Builder op = FlowRuleOperations.builder();
         for (Host host : hosts) {
             this.networkSurvivabilityTask.log.info("calculating flowrule to link host");
             DeviceId switchId = host.location().deviceId();
@@ -83,10 +84,10 @@ public class PathPlanner implements Task {
                     .withTreatment(policy)
                     .forDevice(switchId)
                     .build();
-
-            this.networkSurvivabilityTask.flowruleService.applyFlowRules(hostLink);
+            op.add(hostLink);
 
         }
+        this.networkSurvivabilityTask.flowruleService.apply(op.build());
 
     }
 
