@@ -149,7 +149,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
 
     private void workerShutdown() {
-        pathPlacer.shutdown();
+        pathPlanner.shutdown();
         threadWorker.shutdown();
         threadPoolTermination();
     }
