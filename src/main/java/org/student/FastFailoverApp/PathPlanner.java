@@ -148,7 +148,7 @@ public class PathPlanner implements Task {
 
 
     private void sleep() throws InterruptedException {
-        Thread.sleep(30*1000);
+        Thread.sleep(this.networkSurvivabilityTask.PathCheckInterval);
     }
 
 
