@@ -13,7 +13,7 @@ public class RedudantPathSet {
 
     protected HostId SRCHostID;
     protected List<HostId> destinationHosts;
-    protected ConcurrentHashMap<DeviceId, List<DisjointPath>> DSTRedundantPathSets = new ConcurrentHashMap<>();
+    protected ConcurrentHashMap<DeviceId, List<Path>> DSTRedundantPathSets = new ConcurrentHashMap<>();
     private final NetworkSurvivabilityTask networkSurvivabilityTask;
 
     public RedudantPathSet(NetworkSurvivabilityTask networkSurvivabilityTask) {
@@ -48,16 +48,16 @@ public class RedudantPathSet {
     protected void createRedundantPathSets(){
         Host sourceHost= this.networkSurvivabilityTask.hostService.getHost(SRCHostID);
         for(HostId DSTHost:destinationHosts){
-            List<DisjointPath> pathList = new ArrayList<>();
+            List<Path> pathList = new ArrayList<>();
 
             Host destinationHost= this.networkSurvivabilityTask.hostService.getHost(DSTHost);
-            Set<DisjointPath> paths = networkSurvivabilityTask.pathService.getDisjointPaths(sourceHost.location().deviceId(), destinationHost.location().deviceId());
+            Set<Path> paths = networkSurvivabilityTask.pathService.getPaths(sourceHost.location().deviceId(), destinationHost.location().deviceId());
 
             Object[] pathArray = paths.toArray();
 
             for(int i = 0; i < 3; i++ ){
 
-                pathList.add((DisjointPath) pathArray[i]);
+                pathList.add((Path) pathArray[i]);
             }
 
             DSTRedundantPathSets.put(destinationHost.location().deviceId(),pathList);

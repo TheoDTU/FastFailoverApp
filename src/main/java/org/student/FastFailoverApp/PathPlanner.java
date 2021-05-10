@@ -111,7 +111,7 @@ public class PathPlanner implements Task {
     private void buildFlowRuleByDevice() {
         this.networkSurvivabilityTask.log.info("computing flows to place in network");
         for (Map.Entry<HostId, RedudantPathSet> entry : networkSurvivabilityTask.srcToDSTbyHostID.entrySet()) {
-            ConcurrentHashMap<DeviceId, List<DisjointPath>> paths = entry.getValue().DSTRedundantPathSets;
+            ConcurrentHashMap<DeviceId, List<Path>> paths = entry.getValue().DSTRedundantPathSets;
             List<HostId> destinations = entry.getValue().getDestinationHosts();
 
 
@@ -126,8 +126,8 @@ public class PathPlanner implements Task {
                 this.networkSurvivabilityTask.log.info("Trafficselector Done");
 
 
-                List<DisjointPath> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
-                for (DisjointPath path : pathSet) {
+                List<Path> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
+                for (Path path : pathSet) {
                     this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
                     List<Link> links = path.links();
                     int priority = (pathSet.size() - pathSet.indexOf(path)) * 1000;
