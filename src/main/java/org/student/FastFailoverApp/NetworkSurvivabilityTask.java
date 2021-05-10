@@ -60,7 +60,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     protected ApplicationId applicationId;
     private PathPlanner pathPlanner;
 
-    private PathPlacer pathPlacer;
+
 
     private ExecutorService threadWorker;
     protected int RedundantPathCount = DEFAULT_REDUNDANT_PATH_COUNT;
@@ -136,18 +136,6 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
         threadWorker = Executors.newCachedThreadPool();
         threadWorker.submit(pathPlanner);
         log.info("threadpool initialised");
-    }
-
-    private void threadInit() {
-
-
-    }
-
-    private void TaskStarter() {
-
-
-
-
     }
 
 

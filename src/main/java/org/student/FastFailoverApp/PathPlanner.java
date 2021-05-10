@@ -10,13 +10,12 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PathPlanner implements Task {
 
-    private boolean run = true;
     private final NetworkSurvivabilityTask networkSurvivabilityTask;
+    private boolean run = true;
 
     public PathPlanner(NetworkSurvivabilityTask networkSurvivabilityTask) {
         this.networkSurvivabilityTask = networkSurvivabilityTask;
@@ -112,7 +111,7 @@ public class PathPlanner implements Task {
     private void buildFlowRuleByDevice() {
         this.networkSurvivabilityTask.log.info("computing flows to place in network");
         for (Map.Entry<HostId, RedudantPathSet> entry : networkSurvivabilityTask.srcToDSTbyHostID.entrySet()) {
-            ConcurrentHashMap<DeviceId, List<Path>> paths = entry.getValue().DSTRedundantPathSets;
+            ConcurrentHashMap<DeviceId, List<DisjointPath>> paths = entry.getValue().DSTRedundantPathSets;
             List<HostId> destinations = entry.getValue().getDestinationHosts();
 
 
@@ -127,8 +126,8 @@ public class PathPlanner implements Task {
                 this.networkSurvivabilityTask.log.info("Trafficselector Done");
 
 
-                List<Path> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
-                for (Path path : pathSet) {
+                List<DisjointPath> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
+                for (DisjointPath path : pathSet) {
                     this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
                     List<Link> links = path.links();
                     int priority = (pathSet.size() - pathSet.indexOf(path)) * 1000;
@@ -151,6 +150,7 @@ public class PathPlanner implements Task {
                                     .withTreatment(policyPerDevice.get(id))
                                     .fromApp(this.networkSurvivabilityTask.applicationId)
                                     .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                                    .forTable(priority/1000)
                                     .forDevice(id)
                                     .build();
                             this.networkSurvivabilityTask.log.info("flowrule calculated");
