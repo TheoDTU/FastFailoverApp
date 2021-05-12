@@ -25,6 +25,7 @@ public class PathPlanner implements Task {
     private final NetworkSurvivabilityTask networkSurvivabilityTask;
     private boolean run = true;
 
+
     public PathPlanner(NetworkSurvivabilityTask networkSurvivabilityTask) {
         this.networkSurvivabilityTask = networkSurvivabilityTask;
     }
@@ -51,7 +52,7 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
-
+        this.networkSurvivabilityTask.groupDescriptions = new ArrayList<>();
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
@@ -119,6 +120,7 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("computing flows to place in network");
         for (Map.Entry<HostId, RedudantPathSet> entry : networkSurvivabilityTask.srcToDSTbyHostID.entrySet()) {
             ConcurrentHashMap<DeviceId, List<Path>> paths = entry.getValue().DSTRedundantPathSets;
+
             List<HostId> destinations = entry.getValue().getDestinationHosts();
             Random rand = new Random();
 
@@ -170,8 +172,7 @@ public class PathPlanner implements Task {
                             cookie,
                             id,
                             this.networkSurvivabilityTask.applicationId);
-                    this.networkSurvivabilityTask.groupService.purgeGroupEntries(Entry.getKey());
-                    this.networkSurvivabilityTask.groupService.addGroup(groupDescription);
+                    this.networkSurvivabilityTask.groupDescriptions.add(groupDescription);
 
                     TrafficTreatment policy = DefaultTrafficTreatment.builder().add(Instructions.createGroup(groupId)).build();
                     policyPerDevice.put(Entry.getKey(), policy);
@@ -205,10 +206,15 @@ public class PathPlanner implements Task {
 
 
 
+
                 this.networkSurvivabilityTask.log.info("flowrules for destination computed");
             }
         }
+        for (GroupDescription group: this.networkSurvivabilityTask.groupDescriptions){
+            this.networkSurvivabilityTask.groupService.purgeGroupEntries(group.deviceId());
+            this.networkSurvivabilityTask.groupService.addGroup(group);
 
+        }
         this.networkSurvivabilityTask.log.info("flows to place in network computed");
         for (Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()) {
             FlowRuleOperations.Builder op = FlowRuleOperations.builder();
@@ -219,6 +225,7 @@ public class PathPlanner implements Task {
             this.networkSurvivabilityTask.log.info("placed flow in device");
 
         }
+
         this.networkSurvivabilityTask.log.info("flows placed in network");
 
 

@@ -24,6 +24,7 @@ import org.onosproject.net.HostId;
 import org.onosproject.net.device.DeviceService;
 import org.onosproject.net.flow.FlowRule;
 import org.onosproject.net.flow.FlowRuleService;
+import org.onosproject.net.group.GroupDescription;
 import org.onosproject.net.group.GroupService;
 import org.onosproject.net.host.HostService;
 import org.onosproject.net.link.LinkService;
@@ -36,6 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.validation.GroupSequence;
+import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -70,6 +72,7 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     protected int BackupPathLifetime = DEFAULT_BACKUP_PATH_LIFETIME;
     protected ConcurrentHashMap<HostId, RedudantPathSet> srcToDSTbyHostID = new ConcurrentHashMap<>();
     protected ConcurrentHashMap<DeviceId, List<FlowRule>> flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
+    protected List<GroupDescription> groupDescriptions = new ArrayList<>();
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
