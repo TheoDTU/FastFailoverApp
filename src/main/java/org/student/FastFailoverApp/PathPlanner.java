@@ -51,18 +51,17 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
-
+        this.networkSurvivabilityTask.groupService.purgeGroupEntries();
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
         this.buildFlowRuleByDevice();
         this.networkSurvivabilityTask.log.info("Flowrules done");
         this.networkSurvivabilityTask.log.info("going to link the hosts now");
-
         this.linkhost();
-
         this.networkSurvivabilityTask.log.info("hosts linked (hopefully)");
         this.networkSurvivabilityTask.log.info("work done, sleeping");
+
     }
 
     private void linkhost() {
@@ -137,7 +136,7 @@ public class PathPlanner implements Task {
 
                 List<Path> pathSet = paths.get(this.networkSurvivabilityTask.hostService.getHost(dst).location().deviceId());
                 for (Path path : pathSet) {
-                    this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
+                    this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment the ports in use for this path");
                     List<Link> links = path.links();
                     for (Link link : links) {
                         PortNumber output = link.src().port();
@@ -208,6 +207,7 @@ public class PathPlanner implements Task {
                 this.networkSurvivabilityTask.log.info("flowrules for destination computed");
             }
         }
+
         this.networkSurvivabilityTask.log.info("flows to place in network computed");
         for (Map.Entry<DeviceId, List<FlowRule>> entry : this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.entrySet()) {
             FlowRuleOperations.Builder op = FlowRuleOperations.builder();
