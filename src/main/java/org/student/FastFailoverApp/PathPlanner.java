@@ -152,7 +152,7 @@ public class PathPlanner implements Task {
                 }
 
                 for(Map.Entry<DeviceId, List<PortNumber>> Entry : portsInUsePerDevice.entrySet()){
-                    this.networkSurvivabilityTask.groupService.purgeGroupEntries(Entry.getKey());
+
                     int id = rand.nextInt(Integer.MAX_VALUE);
                     byte[] cookietemp = ByteBuffer.allocate(4).putInt(id).array();
                     GroupKey cookie = new DefaultGroupKey(cookietemp);
@@ -170,7 +170,7 @@ public class PathPlanner implements Task {
                             cookie,
                             id,
                             this.networkSurvivabilityTask.applicationId);
-
+                    this.networkSurvivabilityTask.groupService.purgeGroupEntries(Entry.getKey());
                     this.networkSurvivabilityTask.groupService.addGroup(groupDescription);
 
                     TrafficTreatment policy = DefaultTrafficTreatment.builder().add(Instructions.createGroup(groupId)).build();
