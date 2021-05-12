@@ -51,7 +51,7 @@ public class PathPlanner implements Task {
         this.networkSurvivabilityTask.log.info("doing work");
         this.networkSurvivabilityTask.srcToDSTbyHostID = new ConcurrentHashMap<>();
         this.networkSurvivabilityTask.flowRuleToInstallByDeviceId = new ConcurrentHashMap<>();
-        this.networkSurvivabilityTask.groupService.purgeGroupEntries();
+
         this.networkSurvivabilityTask.log.info("hashmaps reset");
         this.buildRedundantPathSets();
         this.networkSurvivabilityTask.log.info("Redundant Pathsets Built");
@@ -152,6 +152,7 @@ public class PathPlanner implements Task {
                 }
 
                 for(Map.Entry<DeviceId, List<PortNumber>> Entry : portsInUsePerDevice.entrySet()){
+                    this.networkSurvivabilityTask.groupService.purgeGroupEntries(Entry.getKey());
                     int id = rand.nextInt(Integer.MAX_VALUE);
                     byte[] cookietemp = ByteBuffer.allocate(4).putInt(id).array();
                     GroupKey cookie = new DefaultGroupKey(cookietemp);
