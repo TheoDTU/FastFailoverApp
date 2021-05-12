@@ -2,15 +2,23 @@ package org.student.FastFailoverApp;
 
 import org.onlab.packet.IpAddress;
 import org.onlab.packet.MacAddress;
+import org.onosproject.core.GroupId;
 import org.onosproject.net.*;
 import org.onosproject.net.flow.*;
+import org.onosproject.net.flow.instructions.Instruction;
+import org.onosproject.net.flow.instructions.Instructions;
+import org.onosproject.net.group.*;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static org.onosproject.net.group.GroupDescription.Type.FAILOVER;
 
 public class PathPlanner implements Task {
 
@@ -113,11 +121,12 @@ public class PathPlanner implements Task {
         for (Map.Entry<HostId, RedudantPathSet> entry : networkSurvivabilityTask.srcToDSTbyHostID.entrySet()) {
             ConcurrentHashMap<DeviceId, List<Path>> paths = entry.getValue().DSTRedundantPathSets;
             List<HostId> destinations = entry.getValue().getDestinationHosts();
-
+            Random rand = new Random();
 
             for (HostId dst : destinations) {
 
-                ConcurrentHashMap<DeviceId, TrafficTreatment.Builder> policyPerDevice = new ConcurrentHashMap<>();
+                ConcurrentHashMap<DeviceId, TrafficTreatment> policyPerDevice = new ConcurrentHashMap<>();
+                ConcurrentHashMap<DeviceId, List<PortNumber>> portsInUsePerDevice = new ConcurrentHashMap<>();
                 Host host = networkSurvivabilityTask.hostService.getHost(dst);
                 MacAddress dstMac = dst.mac();
                 List<IpAddress> dstIPs = new ArrayList<>(host.ipAddresses());
@@ -130,41 +139,71 @@ public class PathPlanner implements Task {
                 for (Path path : pathSet) {
                     this.networkSurvivabilityTask.log.info("Calculating TrafficTreatment per path");
                     List<Link> links = path.links();
-                    int priority = (pathSet.size() - pathSet.indexOf(path)) * 1000;
                     for (Link link : links) {
                         PortNumber output = link.src().port();
-                        DeviceId deviceIdForTreatment = link.src().deviceId();
-                        TrafficTreatment.Builder policy = DefaultTrafficTreatment.builder().setOutput(output);
-                        policyPerDevice.put(deviceIdForTreatment, policy);
-                    }
-                    this.networkSurvivabilityTask.log.info("flowrules for Pathset Done");
-
-
-                    for (TrafficSelector selector : tempselectors) {
-                        this.networkSurvivabilityTask.log.info("creatingFlowrule for trafficselectors");
-                        for (Map.Entry<DeviceId, TrafficTreatment.Builder> devicePolicy : policyPerDevice.entrySet()) {
-                            DeviceId id = devicePolicy.getKey();
-                            FlowRule rule = DefaultFlowRule.builder()
-                                    .withPriority(priority)
-                                    .withSelector(selector)
-                                    .withTreatment(policyPerDevice.get(id).transition((priority/1000)).build())
-                                    .fromApp(this.networkSurvivabilityTask.applicationId)
-                                    .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
-                                    .forTable((priority/1000)-1)
-                                    .forDevice(id)
-                                    .build();
-                            this.networkSurvivabilityTask.log.info("flowrule calculated");
-                            if (!this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.containsKey(id)) {
-                                this.networkSurvivabilityTask.log.info("unknown deviceId, initiating new entry in hashmap for device");
-                                this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.put(id, new ArrayList<>());
-                            }
-                            this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.get(id).add(rule);
-                            this.networkSurvivabilityTask.log.info("inserting flowrules into hashmap for device");
-
+                        DeviceId deviceIdForPort = link.src().deviceId();
+                        if (!portsInUsePerDevice.containsKey(deviceIdForPort)) {
+                            this.networkSurvivabilityTask.log.info("unknown deviceId, creating entry for the ports in use in this device");
+                            portsInUsePerDevice.put(deviceIdForPort, new ArrayList<>());
                         }
+                        portsInUsePerDevice.get(deviceIdForPort).add(output);
+                        this.networkSurvivabilityTask.log.info("adding portnumber to list of ports in use in device");
+
                     }
+                }
+
+                for(Map.Entry<DeviceId, List<PortNumber>> Entry : portsInUsePerDevice.entrySet()){
+                    int id = rand.nextInt(Integer.MAX_VALUE);
+                    byte[] cookietemp = ByteBuffer.allocate(4).putInt(id).array();
+                    GroupKey cookie = new DefaultGroupKey(cookietemp);
+                    GroupId groupId = new GroupId(id);
+                    List<GroupBucket> groupBuckets = new ArrayList<>();
+                    for(PortNumber port : Entry.getValue()){
+                        TrafficTreatment policy = DefaultTrafficTreatment.builder().setOutput(port).build();
+                        GroupBucket bucket = DefaultGroupBucket.createFailoverGroupBucket(policy,port,groupId);
+                        groupBuckets.add(bucket);
+                    }
+
+                    GroupDescription groupDescription = new DefaultGroupDescription(Entry.getKey(),
+                            FAILOVER,
+                            new GroupBuckets(groupBuckets),
+                            cookie,
+                            id,
+                            this.networkSurvivabilityTask.applicationId);
+
+                    this.networkSurvivabilityTask.groupService.addGroup(groupDescription);
+
+                    TrafficTreatment policy = DefaultTrafficTreatment.builder().add(Instructions.createGroup(groupId)).build();
+                    policyPerDevice.put(Entry.getKey(), policy);
+
 
                 }
+
+                for (TrafficSelector selector : tempselectors) {
+                    this.networkSurvivabilityTask.log.info("creatingFlowrule for trafficselectors");
+                    for (Map.Entry<DeviceId, TrafficTreatment> devicePolicy : policyPerDevice.entrySet()) {
+                        DeviceId id = devicePolicy.getKey();
+                        FlowRule rule = DefaultFlowRule.builder()
+                                .withPriority(1000)
+                                .withSelector(selector)
+                                .withTreatment(policyPerDevice.get(id))
+                                .fromApp(this.networkSurvivabilityTask.applicationId)
+                                .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                                .forTable(0)
+                                .forDevice(id)
+                                .build();
+                        this.networkSurvivabilityTask.log.info("flowrule calculated");
+                        if (!this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.containsKey(id)) {
+                            this.networkSurvivabilityTask.log.info("unknown deviceId, initiating new entry in hashmap for device");
+                            this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.put(id, new ArrayList<>());
+                        }
+                        this.networkSurvivabilityTask.flowRuleToInstallByDeviceId.get(id).add(rule);
+                        this.networkSurvivabilityTask.log.info("inserting flowrules into hashmap for device");
+
+                    }
+                }
+
+
 
                 this.networkSurvivabilityTask.log.info("flowrules for destination computed");
             }
