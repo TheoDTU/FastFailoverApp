@@ -5,7 +5,6 @@ import org.onlab.packet.MacAddress;
 import org.onosproject.core.GroupId;
 import org.onosproject.net.*;
 import org.onosproject.net.flow.*;
-import org.onosproject.net.flow.instructions.Instruction;
 import org.onosproject.net.flow.instructions.Instructions;
 import org.onosproject.net.group.*;
 
@@ -190,6 +189,7 @@ public class PathPlanner implements Task {
                                 .withTreatment(policyPerDevice.get(id))
                                 .fromApp(this.networkSurvivabilityTask.applicationId)
                                 .makeTemporary((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
+                                .withHardTimeout((this.networkSurvivabilityTask.BackupPathLifetime) / 1000)
                                 .forTable(0)
                                 .forDevice(id)
                                 .build();

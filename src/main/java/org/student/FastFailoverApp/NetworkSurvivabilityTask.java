@@ -81,25 +81,18 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected CoreService coreService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
-    protected DeviceService deviceService;
-    @Reference(cardinality = ReferenceCardinality.MANDATORY)
-    protected LinkService linkService;
-    @Reference(cardinality = ReferenceCardinality.MANDATORY)
-    protected PacketService packetService;
-    @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected HostService hostService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected FlowRuleService flowruleService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected PathService pathService;
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
-    protected TopologyService topologyService;
-    @Reference(cardinality = ReferenceCardinality.MANDATORY)
     protected GroupService groupService;
 
 
     @Activate
     protected void activate(ComponentContext context) {
+
         log.info("Initiating Monitoring Service");
         coreInit(context);
         log.info("initialisation success");
@@ -179,14 +172,14 @@ public class NetworkSurvivabilityTask implements NetworkSurvivabilityService {
 
     private void registerProperties() {
         /*
-        cfgService.registerProperties(getClass());
+        this.cfgService.registerProperties(getClass());
          */
 
     }
 
     private void unRegisterProperties() {
         /*
-        cfgService.unregisterProperties(getClass(), false);
+        this.cfgService.unregisterProperties(getClass(), false);
          */
     }
 
